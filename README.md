@@ -1,24 +1,21 @@
-# Монтажный стол
+# Editing Desk
 
-Резка MP4/MOV в браузере без перекодирования. Файлы любого размера не загружаются в память:
-читается только индекс `moov`, а экспорт собирается как `Blob` из нового заголовка и `File.slice()` исходника.
+MP4/MOV cutting in the browser without re-encoding. Files of any size are not loaded into memory: only the `moov` index is read, and the export is assembled as a `Blob` from a new header and `File.slice()` of the source.
 
-## Файлы
-- `src/core.js` — ядро без зависимостей: разбор MP4/MOV (stsz/stco/co64/stsc/stts/ctts/stss/elst),
-  план резки по ключевым кадрам, синхронизация звука, сборка нового moov (faststart, co64, 64-битный mdat),
-  отбрасывание ведущих кадров открытого GOP и перемаркировка HEVC CRA→BLA на стыках.
-- `src/app.html` — интерфейс: превью, таймлайн на canvas, метки, клипы, undo, экспорт.
-- `build.py` — собирает `index.html` (`python3 build.py`).
-- `demo.mp4` — демо-ролик, который страница грузит при старте.
-- `test/` — проверки в Node 22 + ffmpeg:
-  - `node test/run.js in.mp4 out.mp4 "0-5,8-12,15-K"` — резка по индексам ключевых кадров (K = до конца);
-  - `node test/run2.js ...` — то же для файлов >4 ГБ (обходит баг `fs.openAsBlob` в Node);
-  - `python3 test/cmp.py in.mp4 out.mp4 "0 10;16 24;30 40"` — покадровое сравнение MD5 с исходником.
+## Files
+- `src/core.js` — dependency-free core: MP4/MOV parsing (stsz/stco/co64/stsc/stts/ctts/stss/elst), keyframe-based cutting plan, audio synchronization, building a new moov (faststart, co64, 64-bit mdat), dropping leading frames of an open GOP, and relabeling HEVC CRA→BLA at junctions.
+- `src/app.html` — interface: preview, canvas timeline, markers, clips, undo, export.
+- `build.py` — builds `index.html` (`python3 build.py`).
+- `demo.mp4` — demo clip that the page loads on startup.
+- `test/` — checks in Node 22 + ffmpeg:
+  - `node test/run.js in.mp4 out.mp4 "0-5,8-12,15-K"` — cutting by keyframe indices (K = to the end);
+  - `node test/run2.js ...` — same for files >4 GB (works around the `fs.openAsBlob` bug in Node);
+  - `python3 test/cmp.py in.mp4 out.mp4 "0 10;16 24;30 40"` — frame-by-frame MD5 comparison with the source.
 
-## Запуск
-Соберите `index.html` и откройте через локальный сервер (демо грузится через fetch):
+## Running
+Build `index.html` and open it via a local server (the demo is loaded via fetch):
 `python3 build.py && python3 -m http.server` → http://localhost:8000
-Вне iframe работают системные диалоги открытия/сохранения (Chrome/Edge) с прогрессом записи.
+Outside an iframe, system open/save dialogs work (Chrome/Edge) with write progress.
 
-## Ограничения
-Резы по ключевым кадрам; не поддержаны фрагментированный MP4, MKV/WebM и зашифрованные дорожки.
+## Limitations
+Cuts are at keyframes; fragmented MP4, MKV/WebM, and encrypted tracks are not supported.
